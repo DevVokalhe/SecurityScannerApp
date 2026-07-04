@@ -7,11 +7,11 @@
 
 import Foundation
 
-struct RuleMatchResult {
+struct RuleMatchResult: Sendable {
   let rating: FileRating
   let matchedRule: SecurityRule?
   
-  static let unknown = RuleMatchResult(
+  nonisolated static let unknown = RuleMatchResult(
     rating: .unknown,
     matchedRule: nil
   )

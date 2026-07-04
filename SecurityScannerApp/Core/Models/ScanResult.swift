@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct ScanResult: Identifiable {
+struct ScanResult: Identifiable, Sendable {
   let id = UUID()
   let fileURL: URL
   let rating: FileRating
@@ -34,5 +34,17 @@ struct ScanResult: Identifiable {
       fromByteCount: fileSize,
       countStyle: .file
     )
+  }
+  
+  var sha256Text: String {
+    sha256 ?? ""
+  }
+  
+  var fileSizeValue: Int64 {
+    fileSize ?? 0
+  }
+  
+  var ratingSortValue: Int {
+    rating.sortValue
   }
 }

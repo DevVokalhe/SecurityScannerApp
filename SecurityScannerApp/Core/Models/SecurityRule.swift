@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct SecurityRule: Identifiable {
+struct SecurityRule: Identifiable, Sendable {
   let id: UUID
   var type: RuleType
   var value: String

@@ -9,7 +9,7 @@ import Foundation
 import CryptoKit
 
 enum FileHasher {
-  static func sha256(for fileURL: URL) throws -> String {
+  nonisolated static func sha256(for fileURL: URL) throws -> String {
     let data = try Data(contentsOf: fileURL)
     let digest = SHA256.hash(data: data)
     

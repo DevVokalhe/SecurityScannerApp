@@ -8,8 +8,8 @@
 import Foundation
 import Darwin
 
-final class RuleMatcher {
-  func match(fileURL: URL, rules: [SecurityRule]) -> RuleMatchResult {
+final class RuleMatcher: Sendable {
+  nonisolated func match(fileURL: URL, rules: [SecurityRule]) -> RuleMatchResult {
     let path = fileURL.path
     
     for rule in rules {
@@ -36,25 +36,14 @@ final class RuleMatcher {
     return .unknown
   }
   
-  private func matchesPath(_ path: String, pattern: String) -> Bool {
+  nonisolated private func matchesPath(_ path: String, pattern: String) -> Bool {
     fnmatch(pattern, path, 0) == 0
   }
   
-  private func matchesHash(fileURL: URL, expectedHash: String) -> Bool {
+  nonisolated private func matchesHash(fileURL: URL, expectedHash: String) -> Bool {
     guard let actualHash = try? FileHasher.sha256(for: fileURL)
     else { return false }
     
     return actualHash.lowercased() == expectedHash.lowercased()
   }
 }
-
-
-//let matcher = RuleMatcher()
-//
-//let result = matcher.match(
-//    fileURL: URL(fileURLWithPath: "/Applications/Visual Studio Code.app"),
-//    rules: rules
-//)
-//
-//print(result.rating.title)
-//print(result.matchedRule?.value ?? "No matched rule")

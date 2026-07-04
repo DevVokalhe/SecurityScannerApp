@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-enum FileRating: String, CaseIterable, Hashable {
+enum FileRating: String, CaseIterable, Hashable, Sendable {
   case trusted
   case unknown
   case malicious
@@ -25,6 +25,14 @@ enum FileRating: String, CaseIterable, Hashable {
     case .trusted: .green
     case .unknown: .yellow
     case .malicious: .red
+    }
+  }
+  
+  var sortValue: Int {
+    switch self {
+    case .trusted: 0
+    case .unknown: 1
+    case .malicious: 2
     }
   }
 }

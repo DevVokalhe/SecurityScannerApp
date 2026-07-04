@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum RuleType: String, CaseIterable, Hashable {
+enum RuleType: String, CaseIterable, Hashable, Sendable {
   case path
   case hash
   case signature

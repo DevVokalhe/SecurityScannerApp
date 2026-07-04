@@ -30,6 +30,13 @@ struct OnDemandScanView: View {
       header
       selectedFolderBlock
       
+      if let progress = viewModel.progress {
+        ScanProgressView(
+          progress: progress,
+          isScanning: viewModel.isScanning
+        )
+      }
+      
       if !viewModel.results.isEmpty {
         ScanSummaryView(results: viewModel.results)
       }
@@ -60,25 +67,42 @@ struct OnDemandScanView: View {
         Label("Выбрать папку", systemImage: "folder")
       }
       
-      Button {
-        viewModel.startScan()
-      } label: {
-        if viewModel.isScanning {
-          ProgressView()
-            .controlSize(.small)
-        } else {
+      if viewModel.isScanning {
+        Button {
+          if viewModel.isPaused {
+            viewModel.resumeScan()
+          } else {
+            viewModel.pauseScan()
+          }
+        } label: {
+          Label(
+            viewModel.isPaused ? "Продолжить" : "Пауза",
+            systemImage: viewModel.isPaused ? "play.fill" : "pause.fill"
+          )
+        }
+        .buttonStyle(.borderedProminent)
+        
+        Button {
+          viewModel.cancelScan()
+        } label: {
+          Label("Отмена", systemImage: "xmark")
+        }
+      } else {
+        Button {
+          viewModel.startScan()
+        } label: {
           Label("Начать скан", systemImage: "play.fill")
         }
+        .buttonStyle(.borderedProminent)
+        .disabled(viewModel.selectedFolderURL == nil)
+        
+        Button {
+          viewModel.clearResults()
+        } label: {
+          Label("Очистить", systemImage: "xmark")
+        }
+        .disabled(viewModel.results.isEmpty)
       }
-      .buttonStyle(.borderedProminent)
-      .disabled(viewModel.selectedFolderURL == nil || viewModel.isScanning)
-      
-      Button {
-        viewModel.clearResults()
-      } label: {
-        Label("Очистить", systemImage: "xmark")
-      }
-      .disabled(viewModel.results.isEmpty)
     }
   }
   
@@ -110,36 +134,39 @@ struct OnDemandScanView: View {
         .font(.title3)
         .fontWeight(.semibold)
       
-      Table(viewModel.results) {
-        TableColumn("Файл") { result in
+      Table(
+        viewModel.sortedResults,
+        sortOrder: $viewModel.sortOrder
+      ) {
+        TableColumn("Файл", value: \.fileName) { result in
           Text(result.fileName)
             .lineLimit(1)
         }
         
-        TableColumn("Путь") { result in
+        TableColumn("Путь", value: \.path) { result in
           Text(result.path)
             .lineLimit(1)
             .truncationMode(.middle)
         }
         
-        TableColumn("Размер") { result in
+        TableColumn("Размер", value: \.fileSizeValue) { result in
           Text(result.formattedFileSize)
         }
         .width(100)
         
-        TableColumn("SHA256") { result in
+        TableColumn("SHA256", value: \.sha256Text) { result in
           Text(result.sha256 ?? "—")
             .lineLimit(1)
             .truncationMode(.middle)
             .font(.system(.caption, design: .monospaced))
         }
         
-        TableColumn("Рейтинг") { result in
+        TableColumn("Рейтинг", value: \.ratingSortValue) { result in
           RatingBadgeView(rating: result.rating)
         }
         .width(120)
         
-        TableColumn("Совпавшее правило") { result in
+        TableColumn("Совпавшее правило", value: \.matchedRuleValue) { result in
           Text(result.matchedRuleValue)
             .foregroundStyle(.secondary)
             .lineLimit(1)
